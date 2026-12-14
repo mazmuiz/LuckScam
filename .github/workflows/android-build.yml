@@ -22,10 +22,7 @@ jobs:
       - name: Unzip project (jika ada LuckScam_final.zip)
         run: |
           if [ -f LuckScam_final.zip ]; then
-            echo "Zip ditemukan, mengekstrak..."
             unzip -o LuckScam_final.zip
-          else
-            echo "Tidak ada zip, memakai file yang sudah ada di repo."
           fi
           ls -la
 
@@ -35,8 +32,8 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Accept Android SDK licenses (non-interaktif)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
