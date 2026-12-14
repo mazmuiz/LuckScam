@@ -19,10 +19,10 @@ jobs:
       - name: Checkout repo
         uses: actions/checkout@v4
 
-      - name: Unzip project (jika ada LuckScam_final.zip)
+      - name: Unzip project
         run: |
-          if [ -f LuckScam_final.zip ]; then
-            unzip -o LuckScam_final.zip
+          if [ -f LuckScam.zip ]; then
+            unzip -o -q LuckScam.zip
           fi
           ls -la
 
@@ -31,9 +31,6 @@ jobs:
         with:
           distribution: temurin
           java-version: '17'
-
-      - name: Accept Android SDK licenses (non-interaktif)
-        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
 
       - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
