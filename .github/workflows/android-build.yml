@@ -1,0 +1,54 @@
+# FILE: .github/workflows/android-build.yml
+name: Build LuckScam APK
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Unzip project (jika ada LuckScam_final.zip)
+        run: |
+          if [ -f LuckScam_final.zip ]; then
+            echo "Zip ditemukan, mengekstrak..."
+            unzip -o LuckScam_final.zip
+          else
+            echo "Tidak ada zip, memakai file yang sudah ada di repo."
+          fi
+          ls -la
+
+      - name: Setup JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle 8.9
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build debug APK
+        run: gradle assembleDebug --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: LuckScam-debug
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
