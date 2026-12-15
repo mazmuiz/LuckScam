@@ -19,7 +19,6 @@ jobs:
           set -euo pipefail
           test -f LuckScam.zip || { echo "::error::LuckScam.zip not found in repo root"; exit 1; }
           unzip -q -o LuckScam.zip -d extracted
-          ls -la extracted/LuckScam
 
       - name: Setup JDK 17
         uses: actions/setup-java@v4
@@ -27,8 +26,10 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          yes | sdkmanager --licenses > /dev/null
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
 
       - name: Setup Gradle 8.9
         uses: gradle/actions/setup-gradle@v4
