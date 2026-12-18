@@ -13,7 +13,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@v4
 
-      - name: Unzip LuckScam.zip
+      - name: Unzip FGCAM.zip
         shell: bash
         run: |
           set -euo pipefail
