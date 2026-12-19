@@ -19,8 +19,8 @@ class FgCamApplication : Application() {
         if (BuildConfig.DEBUG) {
             Timber.plant(Timber.DebugTree())
         }
-        com.fgcam.app.processing.DepthBokeh.init(this)
-        com.fgcam.app.processing.OpenCvEnhancer.init()
+        // TEST A: inisialisasi native dilewati
+        // TEST A: inisialisasi native dilewati
         Timber.d("FgCamApplication initialized")
         Trace.endSection()
     }
