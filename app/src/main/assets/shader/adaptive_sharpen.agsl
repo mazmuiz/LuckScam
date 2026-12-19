@@ -1,0 +1,18 @@
+uniform shader image;
+uniform float2 resolution;
+uniform float amount;
+
+half4 main(float2 fragCoord) {
+    float2 texel = float2(1.0, 1.0);
+    half4 center = image.eval(fragCoord);
+    half4 up = image.eval(fragCoord + float2(0.0, -texel.y));
+    half4 down = image.eval(fragCoord + float2(0.0, texel.y));
+    half4 left = image.eval(fragCoord + float2(-texel.x, 0.0));
+    half4 right = image.eval(fragCoord + float2(texel.x, 0.0));
+
+    half3 laplacian = (center.rgb * 4.0) - (up.rgb + down.rgb + left.rgb + right.rgb);
+    half edgeStrength = clamp(length(laplacian), 0.0, 1.0);
+    half3 delta = clamp(laplacian * half(amount) * edgeStrength, half3(-0.125), half3(0.125));
+    half3 result = clamp(center.rgb + delta, half3(0.0), half3(1.0));
+    return half4(result, center.a);
+}
