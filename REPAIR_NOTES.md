@@ -229,3 +229,7 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - `SafeHost` wraps the main UI. If a composable throws, `ErrorScreen` shows the exception and stack trace with a copy button, instead of the app closing. The error is also written to fgcam_crash.txt and the pending report.
 - `CrashLogger.recordError` writes caught errors without closing the app.
 - Not tested on a device.
+
+## Error screen removed
+- `SafeHost` and `ErrorScreen` were removed. Compose does not allow try/catch around composable calls (CI error: "Try catch is not supported around composable function invocations").
+- Crash reporting stays as before: uncaught exceptions are saved and shown in the dialog on the next app start.
