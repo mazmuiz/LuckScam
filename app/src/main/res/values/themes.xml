@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.FgCam" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/fgcam_black</item>
+        <item name="android:statusBarColor">@color/fgcam_black</item>
+        <item name="android:navigationBarColor">@color/fgcam_black</item>
+    </style>
+
+    <style name="Theme.FgCam.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/fgcam_black</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_lens</item>
+        <item name="postSplashScreenTheme">@style/Theme.FgCam</item>
+    </style>
+</resources>
