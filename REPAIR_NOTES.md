@@ -240,3 +240,4 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - NDK 25.1.8937393 -> 21.4.7075529 (set `ndkVersion` in app/build.gradle.kts and in the workflow)
 - CMake 3.22.1 unchanged.
 - Not built or tested.
+- OpenCV 4.5.5 is not published on Maven. Use 4.5.3.56 instead.
