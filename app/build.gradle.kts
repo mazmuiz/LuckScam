@@ -7,6 +7,7 @@ plugins {
 
 android {
     namespace = "com.fgcam.app"
+    ndkVersion = "21.4.7075529"
     compileSdk = 34
 
     defaultConfig {
@@ -119,7 +120,7 @@ dependencies {
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-core:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.7.3")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-guava:1.7.3")
-    implementation("org.opencv:opencv:4.9.0")
-    implementation("org.tensorflow:tensorflow-lite:2.14.0")
+    implementation("org.opencv:opencv:4.5.5")
+    implementation("org.tensorflow:tensorflow-lite:2.10.0")
     implementation("io.coil-kt:coil-compose:2.6.0")
 }

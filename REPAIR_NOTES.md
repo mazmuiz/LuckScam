@@ -233,3 +233,10 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 ## Error screen removed
 - `SafeHost` and `ErrorScreen` were removed. Compose does not allow try/catch around composable calls (CI error: "Try catch is not supported around composable function invocations").
 - Crash reporting stays as before: uncaught exceptions are saved and shown in the dialog on the next app start.
+
+## Downgrade for Android 8.1 test (OPPO A7)
+- OpenCV 4.9.0 -> 4.5.5
+- TensorFlow Lite 2.14.0 -> 2.10.0
+- NDK 25.1.8937393 -> 21.4.7075529 (set `ndkVersion` in app/build.gradle.kts and in the workflow)
+- CMake 3.22.1 unchanged.
+- Not built or tested.
