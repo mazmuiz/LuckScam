@@ -241,3 +241,4 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - CMake 3.22.1 unchanged.
 - Not built or tested.
 - OpenCV 4.5.5 is not published on Maven. Use 4.5.3.56 instead.
+- OpenCV 4.5.3.56 is not on Maven either (build error "Could not find"). Reverted to 4.9.0, which is known to resolve. OpenCV stays at 4.9.0; TFLite 2.10.0 and NDK 21 remain downgraded.
