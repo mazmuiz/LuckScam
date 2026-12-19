@@ -221,3 +221,11 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - A crash or abnormal exit (native crash, low memory, ANR) is saved to pending_report.txt in internal storage.
 - On the next app start, the report is shown in a dialog with a "Salin" (copy) button, then deleted so it shows once.
 - No PC, Termux, ADB, or file access is needed to read it.
+
+## CI workflow
+- Removed `android-actions/setup-android@v3`. Its interactive license prompt failed on the runner. The workflow now uses the SDK preinstalled on ubuntu-latest and accepts licenses explicitly.
+
+## Error screen
+- `SafeHost` wraps the main UI. If a composable throws, `ErrorScreen` shows the exception and stack trace with a copy button, instead of the app closing. The error is also written to fgcam_crash.txt and the pending report.
+- `CrashLogger.recordError` writes caught errors without closing the app.
+- Not tested on a device.

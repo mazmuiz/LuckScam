@@ -89,7 +89,7 @@ class MainActivity : ComponentActivity() {
                         ready = true
                     }
                     if (ready) {
-                        AppContent()
+                        SafeHost { AppContent() }
                     } else {
                         BrandedLoader(modifier = Modifier.fillMaxSize())
                     }
