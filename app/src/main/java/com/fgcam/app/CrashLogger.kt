@@ -25,9 +25,6 @@ import java.util.Locale
 object CrashLogger {
     private const val CRASH_FILE = "fgcam_crash.txt"
     private const val EXIT_FILE = "fgcam_exit.txt"
-    private const val PENDING_FILE = "pending_report.txt"
-    private const val PREFS = "fgcam_crash"
-    private const val KEY_LAST_PENDING = "last_pending_ts"
 
     fun install(context: Context) {
         val app = context.applicationContext ?: context
@@ -42,57 +39,33 @@ object CrashLogger {
     private fun writeCrash(context: Context, thread: Thread, error: Throwable) {
         val sw = StringWriter()
         error.printStackTrace(PrintWriter(sw))
-        val text = header(thread.name) + sw.toString()
-        save(context, CRASH_FILE, text.toByteArray())
-        File(context.filesDir, PENDING_FILE).writeText(text)
+        save(context, CRASH_FILE, (header(thread.name) + sw.toString()).toByteArray())
     }
 
     private fun writeExitHistory(context: Context) {
-        val sdkOk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.R
-        val exits = if (sdkOk) {
-            context.getSystemService(ActivityManager::class.java)
-                ?.getHistoricalProcessExitReasons(context.packageName, 0, 10).orEmpty()
-        } else emptyList()
         val text = buildString {
             append(header(null))
-            if (!sdkOk) {
+            if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
                 append("Riwayat exit hanya tersedia di Android 11 ke atas.\n")
-            } else {
-                append("Jumlah catatan exit: ").append(exits.size).append("\n\n")
-                exits.forEachIndexed { i, e ->
-                    append("#").append(i + 1).append("  ").append(stamp(e.timestamp)).append('\n')
-                    append("    Penyebab : ").append(reasonName(e.reason)).append('\n')
-                    append("    Deskripsi: ").append(e.description ?: "-").append('\n')
-                    append("    Status   : ").append(e.status).append('\n')
-                }
-                val newest = exits.maxByOrNull { it.timestamp }
-                val trace = newest?.traceInputStream?.bufferedReader()?.use { it.readText() }.orEmpty()
-                if (trace.isNotBlank()) append("\n--- Trace exit terbaru ---\n").append(trace)
+                save(context, EXIT_FILE, toString().toByteArray())
+                return
+            }
+            val am = context.getSystemService(ActivityManager::class.java)
+            val exits = am?.getHistoricalProcessExitReasons(context.packageName, 0, 10).orEmpty()
+            append("Jumlah catatan exit: ").append(exits.size).append("\n\n")
+            exits.forEachIndexed { i, e ->
+                append("#").append(i + 1).append("  ").append(stamp(e.timestamp)).append('\n')
+                append("    Penyebab : ").append(reasonName(e.reason)).append('\n')
+                append("    Deskripsi: ").append(e.description ?: "-").append('\n')
+                append("    Status   : ").append(e.status).append('\n')
+            }
+            val newest = exits.maxByOrNull { it.timestamp }
+            val trace = newest?.traceInputStream?.bufferedReader()?.use { it.readText() }.orEmpty()
+            if (trace.isNotBlank()) {
+                append("\n--- Trace exit terbaru ---\n").append(trace)
             }
         }
         save(context, EXIT_FILE, text.toByteArray())
-
-        // Tandai exit abnormal terbaru yang belum pernah ditampilkan sebagai laporan untuk pengguna.
-        val newest = exits.maxByOrNull { it.timestamp } ?: return
-        val normal = setOf(
-            ApplicationExitInfo.REASON_USER_REQUESTED,
-            ApplicationExitInfo.REASON_USER_STOPPED,
-            ApplicationExitInfo.REASON_EXIT_SELF
-        )
-        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
-        if (newest.reason !in normal && newest.timestamp > prefs.getLong(KEY_LAST_PENDING, 0L)) {
-            prefs.edit().putLong(KEY_LAST_PENDING, newest.timestamp).apply()
-            File(context.filesDir, PENDING_FILE).writeText(text)
-        }
-    }
-
-    /** Ambil laporan crash terakhir untuk ditampilkan ke pengguna, lalu hapus agar tidak berulang. */
-    fun takePendingReport(context: Context): String? {
-        val f = File(context.filesDir, PENDING_FILE)
-        if (!f.exists()) return null
-        val text = runCatching { f.readText() }.getOrNull()
-        f.delete()
-        return text
     }
 
     private fun reasonName(reason: Int): String = when (reason) {
@@ -122,25 +95,8 @@ object CrashLogger {
     private fun stamp(ms: Long): String =
         SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US).format(Date(ms))
 
-    /**
-     * Tulis ke tiga lokasi, masing-masing dibungkus sendiri agar satu kegagalan tidak
-     * membatalkan yang lain:
-     *  1. Download (MediaStore/Environment) - mudah dibuka dari aplikasi File.
-     *  2. getExternalFilesDir - Android/data/com.fgcam.app/files, selalu bisa ditulis.
-     *  3. filesDir - penyimpanan internal, sebagai cadangan terakhir.
-     * Selain itu dikirim ke Logcat dengan tag FGCAM_CRASH.
-     */
+    /** Menimpa file lama dengan nama yang sama di Download. Tidak perlu izin penyimpanan. */
     private fun save(context: Context, name: String, bytes: ByteArray) {
-        android.util.Log.e("FGCAM_CRASH", "$name:\n" + String(bytes))
-        runCatching { writeDownloads(context, name, bytes) }
-            .onFailure { android.util.Log.e("FGCAM_CRASH", "gagal tulis Download: $it") }
-        runCatching {
-            context.getExternalFilesDir(null)?.let { File(it, name).writeBytes(bytes) }
-        }.onFailure { android.util.Log.e("FGCAM_CRASH", "gagal tulis external: $it") }
-        runCatching { File(context.filesDir, name).writeBytes(bytes) }
-    }
-
-    private fun writeDownloads(context: Context, name: String, bytes: ByteArray) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val resolver = context.contentResolver
             resolver.delete(

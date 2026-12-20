@@ -197,6 +197,7 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - Changed FOTO and VIDEO mode choices to elevated green floating-style pills; other camera modes retain their existing selector styling.
 - Replaced the adaptive launcher foreground artwork with the user-provided FGCAM camera image.
 - Build and device performance still need verification. Gradle is not installed in this environment and the archive has no Gradle Wrapper. Actual smoothness depends on the target phone; this is a workload reduction, not a guarantee of full frame-rate LUT video recording.
+
 ## Crash logger
 - Added `CrashLogger`, installed first in `FgCamApplication.onCreate`. Uncaught exceptions are saved to Download/fgcam_crash.txt (MediaStore on Android 10+, no storage permission). The default handler still runs afterward.
 
@@ -207,17 +208,3 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - `CrashLogger.install` now runs from `attachBaseContext`, before ContentProviders and Hilt. Previously it ran after `super.onCreate()`, so early crashes were not covered.
 - On every app start, fgcam_exit.txt is overwritten with the last 10 process exit reasons. This works even when no new crash happened.
 - Old files with the same name are deleted before the new one is written, so there are no duplicates.
-
-## Crash log destinations
-- Crash and exit logs are written to three places: Download, Android/data/com.fgcam.app/files, and internal storage. Each write is independent, so one failure does not block the others.
-- The same text is also written to Logcat with tag FGCAM_CRASH.
-
-## App icon
-- New launcher icon from fgcam_icon_foreground.png (camera on a black rounded square). The PNG is scaled to 432 px and centred so the icon sits inside the adaptive-icon safe zone.
-- Adaptive background set to solid black #000000 to match the image edges.
-- Splash screen icon now uses the same image.
-
-## In-app crash report
-- A crash or abnormal exit (native crash, low memory, ANR) is saved to pending_report.txt in internal storage.
-- On the next app start, the report is shown in a dialog with a "Salin" (copy) button, then deleted so it shows once.
-- No PC, Termux, ADB, or file access is needed to read it.
