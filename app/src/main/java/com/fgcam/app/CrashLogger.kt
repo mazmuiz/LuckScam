@@ -29,6 +29,17 @@ object CrashLogger {
     private const val PREFS = "fgcam_crash"
     private const val KEY_LAST_PENDING = "last_pending_ts"
 
+    /** Catat error yang sudah tertangkap (tidak menutup aplikasi) ke file dan Logcat. */
+    fun recordError(context: Context, error: Throwable) {
+        runCatching {
+            val sw = StringWriter()
+            error.printStackTrace(PrintWriter(sw))
+            val text = header("caught") + sw.toString()
+            save(context, CRASH_FILE, text.toByteArray())
+            File(context.filesDir, PENDING_FILE).writeText(text)
+        }
+    }
+
     fun install(context: Context) {
         val app = context.applicationContext ?: context
         val previous = Thread.getDefaultUncaughtExceptionHandler()
