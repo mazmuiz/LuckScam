@@ -209,7 +209,7 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - On every app start, fgcam_exit.txt is overwritten with the last 10 process exit reasons. This works even when no new crash happened.
 - Old files with the same name are deleted before the new one is written, so there are no duplicates.
 
-## CI build fix (2026-12-20)
-- Build error: `android-actions/setup-android@v3` failed with "Failed to find package 'tools'" during `sdkmanager tools`, which stopped the job before Gradle ran.
-- Fix: removed the setup-android action from `.github/workflows/android-build.yml`. The GitHub Ubuntu runner already provides the Android SDK; the workflow now accepts licenses and installs platform 34, build-tools 34.0.0, CMake 3.22.1 and NDK 25.1.8937393 directly with `sdkmanager`.
-- Versions match `app/build.gradle.kts` (compileSdk 34) and `CMakeLists.txt` (CMake 3.22.1).
+## CI fix (build_error: sdkmanager failed)
+- Workflow replaced: Android SDK licenses are accepted explicitly, and CMake 3.22.1 + NDK 21.4.7075529 are installed with sdkmanager. The old step installed NDK 25 without accepting licenses, which failed.
+- `ndkVersion = "21.4.7075529"` set in app/build.gradle.kts to match the installed NDK.
+- TensorFlow Lite lowered from 2.14.0 to 2.10.0.
