@@ -32,6 +32,7 @@ fun ProModeOverlay(
     onWhiteBalanceChange: (Int) -> Unit,
     onFocusDistanceChange: (Float) -> Unit,
     onZebraToggle: (Boolean) -> Unit,
+    onExposureChange: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
     Column(

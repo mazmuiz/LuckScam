@@ -199,3 +199,7 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 ## Kotlin compile fixes
 - camera/LutPreviewAnalyzer.kt: the rotation branch used the `raw` var inside a lambda (smart cast error). It now uses a local `val src`.
 - ui/components/GlassTopBar.kt: removed the import of the internal `androidx.compose.foundation.layout.weight`. The RowScope `weight` is used instead.
+
+## Camera UI compile fixes
+- CameraScreen.kt: declared `var proPanelOpen by remember { mutableStateOf(false) }` (was unresolved).
+- ProModeOverlay.kt: added parameter `onExposureChange: (Float) -> Unit` (was used but not declared).

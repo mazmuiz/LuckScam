@@ -138,6 +138,7 @@ fun CameraScreen(
     val supports10BitHdr = remember { cameraViewModel.supports10BitHdrVideo() }
 
     var settingsOpen by remember { mutableStateOf(false) }
+    var proPanelOpen by remember { mutableStateOf(false) }
     var galleryOpen by remember { mutableStateOf(false) }
     BackHandler(enabled = galleryOpen || settingsOpen) {
         if (galleryOpen) galleryOpen = false else settingsOpen = false
