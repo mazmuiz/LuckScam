@@ -195,3 +195,7 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 - Normal pushes (no new zip in incoming/) skip the unzip and only build.
 - Also: NDK 21.4.7075529 (set in build.gradle.kts), TensorFlow Lite 2.10.0.
 - Requires the workflow to have `contents: write` permission (set in the file).
+
+## Kotlin compile fixes
+- camera/LutPreviewAnalyzer.kt: the rotation branch used the `raw` var inside a lambda (smart cast error). It now uses a local `val src`.
+- ui/components/GlassTopBar.kt: removed the import of the internal `androidx.compose.foundation.layout.weight`. The RowScope `weight` is used instead.

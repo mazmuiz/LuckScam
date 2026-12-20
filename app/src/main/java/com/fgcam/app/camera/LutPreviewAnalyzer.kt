@@ -37,12 +37,13 @@ class LutPreviewAnalyzer(private val applier: LutApplier) {
         var raw: Bitmap? = null
         var upright: Bitmap? = null
         try {
-            raw = yuvToBitmapHalf(image) ?: return
+            val src: Bitmap = yuvToBitmapHalf(image) ?: return
+            raw = src
             val rotation = image.imageInfo.rotationDegrees
-            upright = if (rotation == 0) raw else {
+            upright = if (rotation == 0) src else {
                 val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
-                Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, matrix, true)
-                    .also { if (it !== raw) raw.recycle() }
+                Bitmap.createBitmap(src, 0, 0, src.width, src.height, matrix, true)
+                    .also { if (it !== src) src.recycle() }
             }
 
             val graded = runBlocking(Dispatchers.Default) {
