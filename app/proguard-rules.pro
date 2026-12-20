@@ -1,0 +1,4 @@
+-keep class com.fgcam.app.** { *; }
+-keepclassmembers class com.fgcam.app.** { *; }
+-dontwarn androidx.camera.**
+-dontwarn com.google.dagger.**

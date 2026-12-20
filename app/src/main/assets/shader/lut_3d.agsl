@@ -1,0 +1,26 @@
+uniform shader image;
+uniform float lutSize;
+uniform float intensity;
+
+half4 main(float2 fragCoord) {
+    half4 src = image.eval(fragCoord);
+    float s = lutSize - 1.0;
+    float r = clamp(float(src.r), 0.0, 1.0) * s;
+    float g = clamp(float(src.g), 0.0, 1.0) * s;
+    float b = clamp(float(src.b), 0.0, 1.0) * s;
+
+    float r0 = floor(r);
+    float g0 = floor(g);
+    float b0 = floor(b);
+    float fr = r - r0;
+    float fg = g - g0;
+    float fb = b - b0;
+
+    half3 graded = half3(
+        clamp((r0 + fr) / s, 0.0, 1.0),
+        clamp((g0 + fg) / s, 0.0, 1.0),
+        clamp((b0 + fb) / s, 0.0, 1.0)
+    );
+    half3 mixed = mix(src.rgb, graded, half(clamp(intensity, 0.0, 1.0)));
+    return half4(mixed, src.a);
+}
