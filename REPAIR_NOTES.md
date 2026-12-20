@@ -246,7 +246,3 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 ## TEST A (diagnostic build, not for release)
 - DepthBokeh.init and OpenCvEnhancer.init are skipped in FgCamApplication.onCreate.
 - If this build opens, the crash comes from loading native libraries at startup. If it still closes, the cause is elsewhere.
-
-## TEST B (diagnostic build, not for release)
-- Test A is still active. In addition, MainActivity.setContent shows only a plain text "FGCAM TEST B". No ViewModel, Hilt, or camera UI.
-- If this opens: the crash is in the UI, ViewModels, or camera setup. If it still closes: the crash is in Application or Hilt startup.

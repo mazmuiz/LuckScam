@@ -74,9 +74,27 @@ class MainActivity : ComponentActivity() {
 
         thermalMonitor.startMonitoring()
 
-        // TEST B: layar utama diganti teks sederhana (tanpa ViewModel/Hilt/kamera)
         setContent {
-            androidx.compose.material3.Text("FGCAM TEST B: layar hidup")
+            FgCamTheme {
+                Surface(
+                    modifier = Modifier.fillMaxSize(),
+                    color = FgCamBackground
+                ) {
+                    var report by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(Unit) { report = CrashLogger.takePendingReport(this@MainActivity) }
+                    report?.let { text -> CrashReportDialog(text = text, onDismiss = { report = null }) }
+                    var ready by remember { mutableStateOf(false) }
+                    LaunchedEffect(Unit) {
+                        delay(1200L)
+                        ready = true
+                    }
+                    if (ready) {
+                        AppContent()
+                    } else {
+                        BrandedLoader(modifier = Modifier.fillMaxSize())
+                    }
+                }
+            }
         }
         Trace.endSection()
     }
