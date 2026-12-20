@@ -32,10 +32,10 @@ import com.fgcam.app.camera.ThermalMonitor
 import com.fgcam.app.ui.screen.CameraScreen
 import com.fgcam.app.ui.theme.FgCamBackground
 import com.fgcam.app.ui.theme.FgCamTheme
+import com.fgcam.app.util.PermissionUtils
 import com.fgcam.app.ui.viewmodel.CameraViewModel
 import com.fgcam.app.ui.viewmodel.PresetViewModel
 import com.fgcam.app.ui.viewmodel.SettingsViewModel
-import com.fgcam.app.util.PermissionUtils
 import dagger.hilt.android.AndroidEntryPoint
 import javax.inject.Inject
 
@@ -80,6 +80,9 @@ class MainActivity : ComponentActivity() {
                     modifier = Modifier.fillMaxSize(),
                     color = FgCamBackground
                 ) {
+                    var report by remember { mutableStateOf<String?>(null) }
+                    LaunchedEffect(Unit) { report = CrashLogger.takePendingReport(this@MainActivity) }
+                    report?.let { text -> CrashReportDialog(text = text, onDismiss = { report = null }) }
                     var ready by remember { mutableStateOf(false) }
                     LaunchedEffect(Unit) {
                         delay(1200L)
@@ -122,11 +125,9 @@ class MainActivity : ComponentActivity() {
 
     override fun onResume() {
         super.onResume()
-        val granted = PermissionUtils.hasRequiredPermissions(this)
-        val cameraViewModel = runCatching {
-            androidx.lifecycle.ViewModelProvider(this)[CameraViewModel::class.java]
-        }.getOrNull()
-        cameraViewModel?.setPermissionsGranted(granted)
+        // Permission state is refreshed by CameraScreen through the activity
+        // permission callback. Avoid constructing a Hilt ViewModel with the
+        // default Activity ViewModelProvider factory here.
     }
 
     override fun onDestroy() {

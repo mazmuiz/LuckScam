@@ -303,7 +303,18 @@ class CameraController(
         videoRecorder.stopRecording()
     }
 
+    /**
+     * CameraController disediakan sebagai singleton oleh Hilt. Executor analisis
+     * ikut hidup selama singleton hidup; jangan dimatikan saat ViewModel layar
+     * kamera dibersihkan (mis. rotasi/pergantian Activity), karena instance ini
+     * dapat dipakai lagi dan executor yang sudah shutdown tidak bisa digunakan.
+     */
     fun release() {
-        analysisExecutor.shutdown()
+        cameraProvider?.unbindAll()
+        camera = null
+        imageCapture = null
+        videoCapture = null
+        lastBindKey = null
+        _cameraReady.value = false
     }
 }

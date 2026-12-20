@@ -10,17 +10,21 @@ import androidx.camera.core.ImageProxy
 import com.fgcam.app.domain.model.DeviceTier
 import com.fgcam.app.domain.model.Lut
 import com.fgcam.app.processing.LutApplier
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.runBlocking
 import timber.log.Timber
 import java.io.ByteArrayOutputStream
+import java.util.concurrent.atomic.AtomicBoolean
 
 /**
- * Menerapkan LUT ke frame preview. Hasilnya ditampilkan sebagai lapisan di atas preview.
- * Dijalankan di thread analisis kamera (CPU), jadi frame rate lebih rendah dari preview asli.
+ * LUT preview dibuat di worker terpisah dan tidak pernah menahan thread ImageAnalysis.
+ * Hanya satu frame yang diproses pada satu waktu; frame baru dilewati saat worker sibuk.
  */
 class LutPreviewAnalyzer(private val applier: LutApplier) {
 
@@ -29,6 +33,8 @@ class LutPreviewAnalyzer(private val applier: LutApplier) {
 
     @Volatile var lut: Lut? = null
     @Volatile var intensity: Float = 0.8f
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val processing = AtomicBoolean(false)
     private var skip = 0
 
     fun process(image: ImageProxy) {
@@ -38,26 +44,45 @@ class LutPreviewAnalyzer(private val applier: LutApplier) {
             return
         }
         skip = (skip + 1) % 3
-        if (skip != 0) return
-        try {
-            val raw = yuvToBitmap(image) ?: return
-            val rot = image.imageInfo.rotationDegrees
-            val upright = if (rot == 0) raw else {
-                val m = Matrix().apply { postRotate(rot.toFloat()) }
-                Bitmap.createBitmap(raw, 0, 0, raw.width, raw.height, m, true).also { raw.recycle() }
-            }
-            val graded = runBlocking(Dispatchers.Default) {
-                applier.apply(upright, current, intensity, DeviceTier.STANDARD)
-            }
-            upright.recycle()
-            _frame.value = graded
+        if (skip != 0 || !processing.compareAndSet(false, true)) return
+
+        // ImageProxy ditutup oleh FrameAnalysisHub setelah process() kembali,
+        // jadi konversi YUV harus selesai secara sinkron di sini.
+        val smallFrame = try {
+            yuvToBitmap(image)
         } catch (e: Throwable) {
-            Timber.e(e, "LUT preview gagal")
-            _frame.value = null
+            processing.set(false)
+            Timber.e(e, "Konversi frame LUT gagal")
+            null
+        } ?: run {
+            processing.set(false)
+            return
+        }
+
+        val rotation = image.imageInfo.rotationDegrees
+        scope.launch {
+            var upright: Bitmap? = null
+            try {
+                upright = if (rotation == 0) smallFrame else {
+                    val matrix = Matrix().apply { postRotate(rotation.toFloat()) }
+                    Bitmap.createBitmap(smallFrame, 0, 0, smallFrame.width, smallFrame.height, matrix, true)
+                        .also { if (it !== smallFrame) smallFrame.recycle() }
+                }
+                val result = withContext(Dispatchers.Default) {
+                    applier.apply(upright!!, current, intensity, DeviceTier.STANDARD)
+                }
+                _frame.value = result
+            } catch (e: Throwable) {
+                Timber.e(e, "LUT preview gagal")
+            } finally {
+                upright?.takeIf { it !== _frame.value }?.recycle()
+                if (upright == null || upright === smallFrame) smallFrame.takeIf { it !== _frame.value }?.recycle()
+                processing.set(false)
+            }
         }
     }
 
-    /** Setengah resolusi: jauh lebih ringan untuk CPU. */
+    /** Resolusi preview LUT 1/2 pada tiap sisi (1/4 jumlah piksel) untuk meringankan CPU. */
     private fun yuvToBitmap(image: ImageProxy): Bitmap? {
         val w = image.width / 2
         val h = image.height / 2
@@ -65,12 +90,12 @@ class LutPreviewAnalyzer(private val applier: LutApplier) {
         val nv21 = yuvToNv21Half(image, w, h)
         val yuv = YuvImage(nv21, ImageFormat.NV21, w, h, null)
         val os = ByteArrayOutputStream()
-        if (!yuv.compressToJpeg(Rect(0, 0, w, h), 80, os)) return null
+        if (!yuv.compressToJpeg(Rect(0, 0, w, h), 78, os)) return null
         val bytes = os.toByteArray()
         return BitmapFactory.decodeByteArray(bytes, 0, bytes.size)
     }
 
-    /** Ambil satu sampel dari setiap 2x2 piksel, dengan chroma yang sesuai. */
+    /** Sampel luma tiap 2 piksel dan chroma pada resolusi setengah yang sesuai. */
     private fun yuvToNv21Half(image: ImageProxy, w: Int, h: Int): ByteArray {
         val out = ByteArray(w * h + (w * h) / 2)
         val yPlane = image.planes[0]
