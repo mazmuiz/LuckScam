@@ -71,7 +71,7 @@ class LutApplier(
             val dstPixels = IntArray(w * h)
 
             val maxIdx = (size - 1).toFloat()
-            val cores = Runtime.getRuntime().availableProcessors().coerceIn(1, 2)
+            val cores = Runtime.getRuntime().availableProcessors().coerceAtLeast(2)
             val rowsPerChunk = (h + cores - 1) / cores
 
             val jobs = (0 until cores).map { idx ->
@@ -99,28 +99,29 @@ class LutApplier(
                             val fg = gx - g0
                             val fb = bx - b0
 
-                            // Hitung indeks sekali. Hindari 8 FloatArray per piksel yang
-                            // sebelumnya menghasilkan ratusan ribu objek sementara.
-                            val i000 = lutIndex(size, r0, g0, b0)
-                            val i100 = lutIndex(size, r0 + 1, g0, b0)
-                            val i010 = lutIndex(size, r0, g0 + 1, b0)
-                            val i110 = lutIndex(size, r0 + 1, g0 + 1, b0)
-                            val i001 = lutIndex(size, r0, g0, b0 + 1)
-                            val i101 = lutIndex(size, r0 + 1, g0, b0 + 1)
-                            val i011 = lutIndex(size, r0, g0 + 1, b0 + 1)
-                            val i111 = lutIndex(size, r0 + 1, g0 + 1, b0 + 1)
+                            val c000 = lutAt(data, size, r0, g0, b0)
+                            val c100 = lutAt(data, size, r0 + 1, g0, b0)
+                            val c010 = lutAt(data, size, r0, g0 + 1, b0)
+                            val c110 = lutAt(data, size, r0 + 1, g0 + 1, b0)
+                            val c001 = lutAt(data, size, r0, g0, b0 + 1)
+                            val c101 = lutAt(data, size, r0 + 1, g0, b0 + 1)
+                            val c011 = lutAt(data, size, r0, g0 + 1, b0 + 1)
+                            val c111 = lutAt(data, size, r0 + 1, g0 + 1, b0 + 1)
 
                             val gradedR = trilinearChannel(
-                                data[i000], data[i100], data[i010], data[i110],
-                                data[i001], data[i101], data[i011], data[i111], fr, fg, fb
+                                c000[0], c100[0], c010[0], c110[0],
+                                c001[0], c101[0], c011[0], c111[0],
+                                fr, fg, fb
                             )
                             val gradedG = trilinearChannel(
-                                data[i000 + 1], data[i100 + 1], data[i010 + 1], data[i110 + 1],
-                                data[i001 + 1], data[i101 + 1], data[i011 + 1], data[i111 + 1], fr, fg, fb
+                                c000[1], c100[1], c010[1], c110[1],
+                                c001[1], c101[1], c011[1], c111[1],
+                                fr, fg, fb
                             )
                             val gradedB = trilinearChannel(
-                                data[i000 + 2], data[i100 + 2], data[i010 + 2], data[i110 + 2],
-                                data[i001 + 2], data[i101 + 2], data[i011 + 2], data[i111 + 2], fr, fg, fb
+                                c000[2], c100[2], c010[2], c110[2],
+                                c001[2], c101[2], c011[2], c111[2],
+                                fr, fg, fb
                             )
 
                             val finalR = (((rNorm * (1f - strength)) + (gradedR * strength)) * 255f)
@@ -144,8 +145,10 @@ class LutApplier(
             out
         }
 
-    private fun lutIndex(size: Int, r: Int, g: Int, b: Int): Int =
-        ((b * size * size) + (g * size) + r) * 3
+    private fun lutAt(data: FloatArray, size: Int, r: Int, g: Int, b: Int): FloatArray {
+        val idx = ((b * size * size) + (g * size) + r) * 3
+        return floatArrayOf(data[idx], data[idx + 1], data[idx + 2])
+    }
 
     private fun trilinearChannel(
         c000: Float, c100: Float, c010: Float, c110: Float,
