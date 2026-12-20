@@ -2,20 +2,25 @@ package com.fgcam.app.ui.components
 
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import com.fgcam.app.domain.model.CameraMode
 import com.fgcam.app.ui.theme.FgCamAccent
+import com.fgcam.app.ui.theme.FgCamTextPrimary
 import com.fgcam.app.ui.theme.FgCamTextSecondary
 import com.fgcam.app.ui.theme.FgCamTypography
 
@@ -25,28 +30,50 @@ fun ModeSelector(
     onSelectMode: (CameraMode) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    val modes = remember { CameraMode.entries }
-    LazyRow(
-        modifier = modifier,
-        contentPadding = PaddingValues(horizontal = 12.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    val modes = listOf(
+        CameraMode.FOTO to "PHOTO",
+        CameraMode.NIGHT to "NIGHT",
+        CameraMode.PRO to "PRO",
+        CameraMode.VIDEO to "VIDEO"
+    )
+    Row(
+        modifier = modifier
+            .clip(RoundedCornerShape(50.dp))
+            .background(Color(0xCC111315))
+            .border(1.dp, Color(0x668C969B), RoundedCornerShape(50.dp))
+            .horizontalScroll(rememberScrollState())
+            .padding(4.dp),
+        horizontalArrangement = Arrangement.spacedBy(3.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        items(items = modes, key = { it.name }) { mode ->
-            val isSelected = mode == selectedMode
-            val textColor by animateColorAsState(
-                targetValue = if (isSelected) FgCamAccent else FgCamTextSecondary,
-                animationSpec = tween(durationMillis = 250),
-                label = "modeTextColor"
+        modes.forEach { (mode, label) ->
+            val active = when (mode) {
+                CameraMode.FOTO -> selectedMode == CameraMode.FOTO || selectedMode == CameraMode.PORTRAIT ||
+                    selectedMode == CameraMode.CINEMATIC || selectedMode == CameraMode.LIVE_PHOTO
+                else -> selectedMode == mode
+            }
+            val color by animateColorAsState(
+                targetValue = if (active) Color(0xFF9BE7FA) else FgCamTextSecondary,
+                animationSpec = tween(220),
+                label = "cameraModeColor"
             )
             Text(
-                text = mode.displayName,
-                style = FgCamTypography.labelSmall,
-                color = textColor,
+                text = label,
+                style = FgCamTypography.labelMedium,
+                color = color,
                 maxLines = 1,
                 modifier = Modifier
-                    .glassPressable(cornerRadius = 50.dp, active = isSelected) { onSelectMode(mode) }
-                    .padding(horizontal = 12.dp, vertical = 8.dp)
+                    .clip(RoundedCornerShape(50.dp))
+                    .then(
+                        if (active) Modifier
+                            .background(Color(0x553AAFCB))
+                            .border(1.dp, Color(0xAA8ADCF2), RoundedCornerShape(50.dp))
+                        else Modifier
+                    )
+                    .glassPressable(cornerRadius = 50.dp, active = active, growOnActive = false) {
+                        onSelectMode(mode)
+                    }
+                    .padding(horizontal = 22.dp, vertical = 12.dp)
             )
         }
     }

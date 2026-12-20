@@ -426,6 +426,17 @@ fun CameraScreen(
             verticalArrangement = Arrangement.spacedBy(10.dp)
         ) {
             if (settings.mode == CameraMode.PRO) {
+                GlassButton(
+                    text = if (proPanelOpen) "PRO CONTROLS  ▾" else "PRO CONTROLS  ▴",
+                    active = proPanelOpen,
+                    onClick = { proPanelOpen = !proPanelOpen },
+                    modifier = Modifier.padding(horizontal = 12.dp)
+                )
+                AnimatedVisibility(
+                    visible = proPanelOpen,
+                    enter = fadeIn(tween(180)) + scaleIn(tween(180), initialScale = 0.97f),
+                    exit = fadeOut(tween(150)) + scaleOut(tween(150), targetScale = 0.97f)
+                ) {
                 ProModeOverlay(
                     settings = settings,
                     zebraStats = zebraStats,
@@ -434,8 +445,10 @@ fun CameraScreen(
                     onWhiteBalanceChange = { settingsViewModel.setProWhiteBalance(it) },
                     onFocusDistanceChange = { settingsViewModel.setProFocusDistance(it) },
                     onZebraToggle = { settingsViewModel.setZebraEnabled(it) },
+                    onExposureChange = { settingsViewModel.setExposureEv(it) },
                     modifier = Modifier.padding(horizontal = 12.dp)
                 )
+                }
             }
 
             ZoomControl(

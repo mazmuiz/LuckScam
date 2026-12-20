@@ -80,6 +80,15 @@ fun ProModeOverlay(
         }
 
         GlassSlider(
+            label = "CAHAYA / EV",
+            hint = "Turunkan EV untuk mengurangi area terlalu terang dan pantulan yang tampak putih.",
+            valueText = "%+.1f EV".format(settings.exposureEv),
+            value = settings.exposureEv,
+            valueRange = -2f..2f,
+            onValueChange = onExposureChange
+        )
+
+        GlassSlider(
             label = "ISO",
             hint = "Kepekaan sensor. Makin tinggi makin terang, tapi makin berisik.",
             valueText = "ISO ${settings.proIso}",

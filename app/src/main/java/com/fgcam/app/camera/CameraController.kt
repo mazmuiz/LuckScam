@@ -145,7 +145,7 @@ class CameraController(
                 } else {
                     settings.zoomRatio
                 }
-                camera?.cameraControl?.setZoomRatio(zoom)
+                setZoom(zoom)
                 applyExposure(settings)
                 return
             }
@@ -224,7 +224,7 @@ class CameraController(
             } else {
                 settings.zoomRatio
             }
-            boundCamera.cameraControl.setZoomRatio(effectiveZoom)
+            setZoom(effectiveZoom)
             applyExposure(settings)
             _cameraReady.value = true
             lastBindKey = key
@@ -248,7 +248,9 @@ class CameraController(
         } else {
             zoomRatio
         }
-        camera?.cameraControl?.setZoomRatio(target)
+        val supportedMax = camera?.cameraInfo?.zoomState?.value?.maxZoomRatio ?: 1f
+        val safeTarget = target.coerceIn(1f, supportedMax.coerceAtLeast(1f))
+        camera?.cameraControl?.setZoomRatio(safeTarget)
     }
 
     fun tapFocus(
