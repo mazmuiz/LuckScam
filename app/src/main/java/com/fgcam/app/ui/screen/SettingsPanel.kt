@@ -60,6 +60,13 @@ import com.fgcam.app.ui.theme.FgCamTextPrimary
 import com.fgcam.app.ui.theme.FgCamTextSecondary
 import com.fgcam.app.ui.theme.FgCamTypography
 import kotlin.math.roundToInt
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.FlashOn
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.material.icons.filled.GridOn
+import androidx.compose.material.icons.filled.AspectRatio
+import androidx.compose.foundation.layout.size
+import com.fgcam.app.ui.components.glassPressable
 
 @Composable
 fun SettingsPanel(
@@ -70,6 +77,8 @@ fun SettingsPanel(
     onToggleHdrUltra: (Boolean) -> Unit,
     onToggleHaptic: (Boolean) -> Unit,
     onCycleGrid: () -> Unit,
+    onCycleFlash: () -> Unit = {},
+    onCycleAspectRatio: () -> Unit = {},
     onCycleVideoResolution: () -> Unit,
     onCycleTimer: () -> Unit,
     onCyclePhotoSize: () -> Unit,
@@ -216,6 +225,47 @@ fun SettingsPanel(
                                         modifier = Modifier.weight(1f)
                                     )
                                 }
+                            }
+                        }
+                    }
+                    item(span = fullWidth) {
+                        Column(
+                            modifier = Modifier.fillMaxWidth().liquidGlass(cornerRadius = 24.dp).padding(12.dp),
+                            verticalArrangement = Arrangement.spacedBy(10.dp)
+                        ) {
+                            Text(
+                                text = "Pengaturan Cepat",
+                                style = FgCamTypography.labelMedium,
+                                color = FgCamTextPrimary
+                            )
+                            Row(
+                                modifier = Modifier.fillMaxWidth(),
+                                horizontalArrangement = Arrangement.SpaceEvenly
+                            ) {
+                                QuickRoundTool(
+                                    icon = Icons.Filled.FlashOn,
+                                    label = settings.flashMode.label,
+                                    active = settings.flashMode.name != "OFF",
+                                    onClick = onCycleFlash
+                                )
+                                QuickRoundTool(
+                                    icon = Icons.Filled.Timer,
+                                    label = settings.timerSeconds.label,
+                                    active = settings.timerSeconds.seconds > 0,
+                                    onClick = onCycleTimer
+                                )
+                                QuickRoundTool(
+                                    icon = Icons.Filled.GridOn,
+                                    label = settings.gridStyle.label,
+                                    active = settings.gridStyle != com.fgcam.app.domain.model.GridStyle.OFF,
+                                    onClick = onCycleGrid
+                                )
+                                QuickRoundTool(
+                                    icon = Icons.Filled.AspectRatio,
+                                    label = settings.aspectRatio.label,
+                                    active = false,
+                                    onClick = onCycleAspectRatio
+                                )
                             }
                         }
                     }
@@ -626,5 +676,38 @@ item(span = fullWidth) {
                 }
             }
         }
+    }
+}
+
+
+@Composable
+private fun QuickRoundTool(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    active: Boolean,
+    onClick: () -> Unit
+) {
+    Column(
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .size(52.dp)
+                .glassPressable(cornerRadius = 26.dp, active = active, growOnActive = false, onClick = onClick),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = if (active) FgCamTextPrimary else FgCamTextSecondary,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+        Text(
+            text = label,
+            style = FgCamTypography.labelSmall,
+            color = if (active) FgCamTextPrimary else FgCamTextSecondary
+        )
     }
 }

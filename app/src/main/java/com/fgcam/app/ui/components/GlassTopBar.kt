@@ -62,8 +62,8 @@ fun GlassTopBar(
     Row(
         modifier = modifier
             .fillMaxWidth()
-            .liquidGlass(cornerRadius = 16.dp)
-            .padding(horizontal = 10.dp, vertical = 8.dp),
+            .liquidGlass(cornerRadius = 22.dp)
+            .padding(horizontal = 12.dp, vertical = 10.dp),
         horizontalArrangement = Arrangement.SpaceBetween,
         verticalAlignment = Alignment.CenterVertically
     ) {
@@ -158,11 +158,11 @@ fun GlassTopBar(
             horizontalArrangement = Arrangement.spacedBy(8.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
+            Column(
+                horizontalAlignment = Alignment.CenterHorizontally,
                 modifier = Modifier
                     .glassPressable(
-                        cornerRadius = 12.dp,
+                        cornerRadius = 14.dp,
                         active = settings.flashMode.name != "OFF",
                         onClick = onCycleFlash
                     )
@@ -171,13 +171,13 @@ fun GlassTopBar(
                 Icon(
                     painter = painterResource(id = R.drawable.ic_flash),
                     contentDescription = stringResource(id = R.string.cd_flash),
-                    tint = if (settings.flashMode.name != "OFF") FgCamAccent else FgCamTextPrimary,
+                    tint = if (settings.flashMode.name != "OFF") FgCamTextPrimary else FgCamTextSecondary,
                     modifier = Modifier.size(18.dp)
                 )
                 Text(
                     text = settings.flashMode.label,
                     style = FgCamTypography.labelSmall,
-                    color = if (settings.flashMode.name != "OFF") FgCamAccent else FgCamTextSecondary
+                    color = if (settings.flashMode.name != "OFF") FgCamTextPrimary else FgCamTextSecondary
                 )
             }
             Text(

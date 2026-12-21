@@ -569,6 +569,8 @@ fun CameraScreen(
                 onToggleHdrUltra = { settingsViewModel.setHdrUltra(it) },
                 onToggleHaptic = { settingsViewModel.setHaptic(it) },
                 onCycleGrid = { settingsViewModel.cycleGrid() },
+                onCycleFlash = { settingsViewModel.cycleFlash() },
+                onCycleAspectRatio = { settingsViewModel.cycleAspectRatio() },
                 onCycleVideoResolution = { settingsViewModel.cycleVideoResolution() },
                 onCycleTimer = { settingsViewModel.cycleTimer() },
                 onCyclePhotoSize = { settingsViewModel.cyclePhotoSize() },
