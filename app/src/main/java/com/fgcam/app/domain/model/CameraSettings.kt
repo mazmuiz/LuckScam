@@ -41,7 +41,7 @@ data class CameraSettings(
     val clarityAmount: Float = 0.16f,
     val contrastAmount: Float = 0f,
     val liveEnabled: Boolean = false,
-    val liveSeconds: Int = 6,
+    val liveSeconds: Int = 5,
     val aiBokehEnabled: Boolean = true,
     val bokehStrength: Float = 0.65f,
     val proIso: Int = 400,

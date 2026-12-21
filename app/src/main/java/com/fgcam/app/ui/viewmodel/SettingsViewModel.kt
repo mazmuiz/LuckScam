@@ -222,7 +222,7 @@ class SettingsViewModel @Inject constructor(
     }
 
     fun setLiveSeconds(seconds: Int) = viewModelScope.launch {
-        settingsDataStore.update { s -> s.copy(liveSeconds = seconds.takeIf { it in listOf(3, 6, 10) } ?: 6) }
+        settingsDataStore.update { s -> s.copy(liveSeconds = seconds.takeIf { it in listOf(3, 5, 7) } ?: 5) }
     }
 
     fun setContrast(amount: Float) = viewModelScope.launch {

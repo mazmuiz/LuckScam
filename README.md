@@ -38,3 +38,4 @@ The source archive did not include a Gradle Wrapper. This editing environment do
 
 ## Revision C — uji stabilisasi video
 Lihat [`REVISION_C_TEST_GUIDE.md`](REVISION_C_TEST_GUIDE.md) untuk perubahan, batasan, dan langkah pengujian perangkat. EIS/OIS kini diminta pada use case VideoCapture juga. Dukungan aktual bergantung pada perangkat dan Camera HAL. Full Smooth masih berlaku untuk foto tersimpan saja; pemrosesan smoothing video belum tersedia. APK belum diuji/kompilasi di lingkungan pembuat ZIP ini.
+\n\n## PHOTONIX LUT & Live Photo 5s patch\nSee `PHOTONIX_LUT_LIVE5S_PATCH_NOTES.md` for implemented changes and known limitations.\n

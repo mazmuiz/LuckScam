@@ -24,6 +24,8 @@ import kotlinx.coroutines.withContext
 import timber.log.Timber
 import java.io.File
 import java.io.FileOutputStream
+import java.io.ByteArrayOutputStream
+import com.fgcam.app.processing.JpegLutXmp
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -83,7 +85,13 @@ class PhotoCaptureManager(
             )
             SaveProgress.set(0.8f)
             try {
-                return saveBitmapToMediaStore(processed, settings)
+                return saveBitmapToMediaStore(
+                    processed,
+                    settings,
+                    activeLut?.name.takeIf {
+                        settings.lutEnabled || settings.logProfileEnabled || settings.mode.name == "CINEMATIC"
+                    }
+                )
             } finally {
                 if (processed !== rawBitmap) bitmapPool.release(processed)
             }
@@ -113,7 +121,7 @@ class PhotoCaptureManager(
             )
         }
 
-    private fun saveBitmapToMediaStore(bitmap: Bitmap, settings: CameraSettings): String {
+    private fun saveBitmapToMediaStore(bitmap: Bitmap, settings: CameraSettings, lutName: String?): String {
         val source = if (mirrorFrontCapture) {
             val matrix = android.graphics.Matrix().apply { preScale(-1f, 1f) }
             Bitmap.createBitmap(bitmap, 0, 0, bitmap.width, bitmap.height, matrix, true)
@@ -127,7 +135,10 @@ class PhotoCaptureManager(
         }
         try {
             return insertPhoto(settings) { out ->
-                framed.compress(Bitmap.CompressFormat.JPEG, 95, out)
+                val encoded = ByteArrayOutputStream()
+                check(framed.compress(Bitmap.CompressFormat.JPEG, 95, encoded)) { "Gagal encode JPEG" }
+                val jpeg = JpegLutXmp.inject(encoded.toByteArray(), lutName, settings.lutIntensity)
+                out.write(jpeg)
             }
         } finally {
             if (framed !== source) framed.recycle()
