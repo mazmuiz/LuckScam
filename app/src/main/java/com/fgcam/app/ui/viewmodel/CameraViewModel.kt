@@ -155,15 +155,8 @@ class CameraViewModel @Inject constructor(
                     // to the end of still capture. This prevents 6s clips becoming
                     // 6s + photo processing time (the previous overrun bug).
                     val recordStartedAt = cameraController.recordStartMs.value
-                    val durationMs = liveSec.coerceIn(3, 7) * 1_000L
+                    val durationMs = liveSec.coerceIn(3, 10) * 1_000L
                     val stopAt = recordStartedAt + durationMs
-
-                    // Fallback path: record a complete companion clip. The still is
-                    // captured at the 2-second presentation point; this is NOT a
-                    // pre-shutter ring buffer and is labelled as fallback in the notes.
-                    val photoAtMs = recordStartedAt + 2_000L
-                    val prePhotoWait = (photoAtMs - System.currentTimeMillis()).coerceAtLeast(0L)
-                    if (prePhotoWait > 0L) delay(prePhotoWait)
 
                     SaveProgress.set(-1f)
                     val photoResult = cameraController.capturePhoto()

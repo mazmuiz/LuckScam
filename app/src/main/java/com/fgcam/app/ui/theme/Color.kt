@@ -2,14 +2,14 @@ package com.fgcam.app.ui.theme
 
 import androidx.compose.ui.graphics.Color
 
-// FGCAM Liquid Glass — deep black canvas with cool, translucent glass accents.
+// PHOTONIX Natural Liquid Glass: monochrome black, graphite, silver and white.
 val FgCamBackground = Color(0xFF000000)
-val FgCamGlassSurface = Color(0x18FFFFFF)
-val FgCamCharcoal = Color(0xFF080A0D)
-val FgCamGlassBorder = Color(0x55FFFFFF)
-val FgCamTextPrimary = Color(0xFFF7FAFF)
-val FgCamTextSecondary = Color(0xFFAAB4C2)
-val FgCamAccent = Color(0xFF9BD5FF)
-val FgCamSuccess = Color(0xFF8BE4C1)
-val FgCamWarning = Color(0xFFFFD18A)
-val FgCamDanger = Color(0xFFFF8585)
+val FgCamGlassSurface = Color(0x20FFFFFF)
+val FgCamCharcoal = Color(0xFF090909)
+val FgCamGlassBorder = Color(0x66FFFFFF)
+val FgCamTextPrimary = Color(0xFFF7F7F7)
+val FgCamTextSecondary = Color(0xFFB8B8B8)
+val FgCamAccent = Color(0xFFE2E2E2)
+val FgCamSuccess = Color(0xFFD8D8D8)
+val FgCamWarning = Color(0xFFBEBEBE)
+val FgCamDanger = Color(0xFF9E9E9E)

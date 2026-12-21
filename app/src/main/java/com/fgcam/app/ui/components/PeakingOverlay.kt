@@ -16,7 +16,7 @@ fun PeakingOverlay(
     modifier: Modifier = Modifier
 ) {
     if (mask.points.isEmpty()) return
-    val color = Color(0xE6FF3B30)
+    val color = Color(0xE6FFFFFF)
     Canvas(modifier = modifier.fillMaxSize()) {
         val pts = mask.points
         var i = 0

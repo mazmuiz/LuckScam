@@ -162,7 +162,7 @@ class CameraSettingsDataStore(private val context: Context) {
             clarityAmount = prefs[Keys.CLARITY] ?: 0.12f,
             contrastAmount = prefs[Keys.CONTRAST] ?: 0f,
             liveEnabled = prefs[Keys.LIVE] ?: false,
-            liveSeconds = (prefs[Keys.LIVE_SECONDS] ?: 5).let { if (it in listOf(3, 5, 7)) it else 5 },
+            liveSeconds = (prefs[Keys.LIVE_SECONDS] ?: 6).let { if (it in listOf(3, 6, 10)) it else 6 },
             aiBokehEnabled = prefs[Keys.AI_BOKEH] ?: true,
             bokehStrength = prefs[Keys.BOKEH_STRENGTH] ?: 0.65f,
             proIso = prefs[Keys.PRO_ISO] ?: 400,

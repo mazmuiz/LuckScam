@@ -204,7 +204,7 @@ fun SettingsPanel(
                                     .fillMaxWidth()
                                     .clip(RoundedCornerShape(18.dp))
                                     .background(Color(0xE61B2430))
-                                    .border(1.dp, Color(0x445E7894), RoundedCornerShape(18.dp))
+                                    .border(1.dp, Color(0x44777777), RoundedCornerShape(18.dp))
                                     .padding(5.dp),
                                 horizontalArrangement = Arrangement.spacedBy(6.dp)
                             ) {

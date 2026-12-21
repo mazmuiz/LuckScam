@@ -57,7 +57,7 @@ fun ShutterButton(
             .background(
                 brush = Brush.radialGradient(
                     colors = listOf(
-                        if (isPressed) Color(0x66FFFFFF) else Color(0x14FFFFFF),
+                        if (isPressed) Color(0x667AB8F5) else Color(0x14FFFFFF),
                         Color.Transparent
                     )
                 )

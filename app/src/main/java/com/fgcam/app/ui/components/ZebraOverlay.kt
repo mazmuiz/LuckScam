@@ -23,7 +23,7 @@ fun ZebraOverlay(
 
     val cd = stringResource(id = R.string.cd_zebra_clipping)
     val overColor = Color(0x55E57373)
-    val underColor = Color(0x5564B5F6)
+    val underColor = Color(0x55FFFFFF)
 
     Canvas(
         modifier = modifier

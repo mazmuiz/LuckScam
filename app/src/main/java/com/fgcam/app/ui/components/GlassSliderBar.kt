@@ -69,7 +69,7 @@ fun GlassSliderBar(
         )
         // Isian kuning
         drawRoundRect(
-            brush = Brush.horizontalGradient(listOf(Color(0xFFFFFFFF), Color(0xFFFFFFFF))),
+            brush = Brush.horizontalGradient(listOf(Color(0xFFE5E5E5), Color(0xFFE5E5E5))),
             topLeft = Offset(0f, cy - trackH / 2f),
             size = Size(thumbX, trackH),
             cornerRadius = corner
