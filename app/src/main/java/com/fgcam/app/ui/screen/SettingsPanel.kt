@@ -128,7 +128,7 @@ fun SettingsPanel(
             .clip(panelShape)
             // Opaque dark glass base: camera controls must never bleed through the sheet.
             .background(Color(0xF20F141E), panelShape)
-            .border(1.dp, Color(0x669BD5FF), panelShape)
+            .border(1.dp, Color(0x66FFFFFF), panelShape)
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp)
     ) {
@@ -461,17 +461,13 @@ item(span = fullWidth) {
                         )
                     }
                     item(span = fullWidth) {
-                        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                            Text("Durasi Foto Live", style = FgCamTypography.labelMedium, color = FgCamTextPrimary)
-                            Text("Klip pendamping foto; pilihan bawaan 5 detik.", style = FgCamTypography.labelSmall, color = FgCamTextSecondary)
-                            Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                            listOf(3, 5, 7).forEach { sec ->
+                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            listOf(3, 6, 10).forEach { sec ->
                                 GlassButton(
                                     text = "$sec DETIK",
                                     active = settings.liveSeconds == sec,
                                     onClick = { onSetLiveSeconds(sec) }
                                 )
-                            }
                             }
                         }
                     }
@@ -557,7 +553,7 @@ item(span = fullWidth) {
                     }
                     gridItems(items = luts, key = { it.id }) { lut ->
                         FeatureTile(
-                            title = "${lut.name} (Grid ${lut.cubeSize})",
+                            title = "${lut.name} (${lut.cubeSize}³)",
                             description = "Gaya warna yang diterapkan ke gambar.",
 
                             status = if (lut.isBuiltIn) "BAWAAN" else "KUSTOM",

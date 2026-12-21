@@ -42,7 +42,7 @@ fun FeatureTile(
     status: String? = null
 ) {
     val border by animateColorAsState(
-        targetValue = if (active) Color(0xAA9BD5FF) else TileBorder,
+        targetValue = if (active) Color(0xAAFFFFFF) else TileBorder,
         animationSpec = tween(durationMillis = 250),
         label = "tileBorder"
     )

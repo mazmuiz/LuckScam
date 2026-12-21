@@ -34,18 +34,17 @@ fun Modifier.liquidGlass(
     activeGlow: Boolean = false
 ): Modifier {
     val shape = RoundedCornerShape(cornerRadius)
-    val tint = if (activeGlow) Color(0xFF7AB8F5) else Color(0xFFB8D9FF)
     val fill = Brush.linearGradient(
         colors = if (activeGlow) {
-            listOf(Color(0x559BD5FF), Color(0x252A91A0), Color(0x6603060B))
+            listOf(Color(0x55FFFFFF), Color(0x24D8D8D8), Color(0x66060606))
         } else {
-            listOf(Color(0x30FFFFFF), Color(0x14D8EEFF), Color(0x6603060B))
+            listOf(Color(0x38FFFFFF), Color(0x18E5E5E5), Color(0x66060606))
         }
     )
     val rim = Brush.verticalGradient(
         colors = listOf(
-            if (activeGlow) Color(0xD69BD5FF) else Color(0x99FFFFFF),
-            if (activeGlow) Color(0x559BD5FF) else Color(0x228DB9D8),
+            if (activeGlow) Color(0xE6FFFFFF) else Color(0x99FFFFFF),
+            if (activeGlow) Color(0x66FFFFFF) else Color(0x22FFFFFF),
             Color(0x1AFFFFFF)
         )
     )
@@ -76,8 +75,8 @@ fun Modifier.glassPressable(
     val pressed by interaction.collectIsPressedAsState()
     val scale by animateFloatAsState(
         targetValue = when {
-            pressed -> 0.96f
-            active && growOnActive -> 1.025f
+            pressed -> 1.045f
+            active && growOnActive -> 1.04f
             else -> 1f
         },
         animationSpec = spring(
