@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="fgcam_black">#0A0B0D</color>
+    <color name="fgcam_glass">#14FFFFFF</color>
+    <color name="fgcam_border">#33FFFFFF</color>
+    <color name="fgcam_text_primary">#FFFFFF</color>
+    <color name="fgcam_text_secondary">#99FFFFFF</color>
+    <color name="fgcam_accent">#7AB8F5</color>
+    <color name="fgcam_success">#81C784</color>
+    <color name="fgcam_warning">#FFB74D</color>
+    <color name="fgcam_danger">#E57373</color>
+</resources>

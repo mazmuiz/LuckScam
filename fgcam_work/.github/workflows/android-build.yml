@@ -1,0 +1,89 @@
+name: FGCAM Unzip & Build
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 2
+
+      - name: Cek apakah ada zip baru di incoming/
+        id: check
+        run: |
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          elif git diff --name-only HEAD~1 HEAD 2>/dev/null | grep -q '^incoming/.*\.zip$'; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Ekstrak zip dari incoming/ ke repo
+        if: steps.check.outputs.run == 'true'
+        run: |
+          shopt -s nullglob
+          zips=(incoming/*.zip)
+          if [ ${#zips[@]} -eq 0 ]; then
+            echo "Tidak ada zip di incoming/, lewati."
+            exit 0
+          fi
+          zip="${zips[-1]}"
+          echo "Ekstrak: $zip"
+          rm -rf /tmp/unz && mkdir /tmp/unz
+          unzip -q "$zip" -d /tmp/unz
+          settings=$(find /tmp/unz -name settings.gradle.kts | head -1)
+          if [ -z "$settings" ]; then
+            echo "::error::settings.gradle.kts tidak ditemukan di dalam $zip"
+            exit 1
+          fi
+          root=$(dirname "$settings")
+          find . -mindepth 1 -maxdepth 1 ! -name .git ! -name .github ! -name incoming -exec rm -rf {} +
+          cp -a "$root"/. .
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Tidak ada perubahan setelah ekstrak."
+          else
+            git commit -m "Unzip $(basename "$zip") [skip ci]"
+            git push
+          fi
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Terima lisensi Android SDK
+        run: |
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
+
+      - name: Install CMake dan NDK
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "cmake;3.22.1" "ndk;21.4.7075529"
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Build debug APK
+        run: gradle --no-daemon :app:assembleDebug
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: FGCAM-PRO-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
