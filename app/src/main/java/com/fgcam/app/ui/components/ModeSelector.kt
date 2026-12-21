@@ -35,6 +35,7 @@ fun ModeSelector(
         CameraMode.VIDEO -> "VIDEO"
         CameraMode.PORTRAIT -> "FOTO"
         CameraMode.CINEMATIC -> "SINEMATIK"
+        else -> ""
     }
     val tabs = listOf(
         Triple("KAMERA", { onSelectMode(CameraMode.FOTO) }, selected == "KAMERA"),

@@ -545,8 +545,7 @@ fun CameraScreen(
                 },
                 modifier = Modifier
                     .liquidGlass(cornerRadius = 28.dp)
-                    .padding(horizontal = 10.dp, vertical = 5.dp),
-                supportedZooms = listOf(1f, 2f, 3f, 4f, 5f)
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
             )
 
             Column(
