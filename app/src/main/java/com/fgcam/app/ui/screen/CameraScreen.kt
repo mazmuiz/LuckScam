@@ -456,41 +456,6 @@ fun CameraScreen(
             )
         }
 
-        // Compact right-side quick tools.
-        Column(
-            modifier = Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 10.dp)
-                .liquidGlass(cornerRadius = 28.dp)
-                .padding(horizontal = 14.dp, vertical = 6.dp),
-            verticalArrangement = Arrangement.spacedBy(0.dp),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Text(
-                text = "Pro  ›",
-                style = FgCamTypography.labelMedium,
-                color = FgCamTextPrimary,
-                modifier = Modifier.clickable {
-                    settingsViewModel.setMode(CameraMode.PRO)
-                    proPanelOpen = true
-                }.padding(vertical = 5.dp)
-            )
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
-            Text(
-                text = "LUT",
-                style = FgCamTypography.labelMedium,
-                color = FgCamTextPrimary,
-                modifier = Modifier.clickable { settingsOpen = true }.padding(vertical = 5.dp)
-            )
-            Box(modifier = Modifier.fillMaxWidth().height(1.dp).background(Color(0x33FFFFFF)))
-            Text(
-                text = "↶ Reset",
-                style = FgCamTypography.labelMedium,
-                color = FgCamTextPrimary,
-                modifier = Modifier.clickable { settingsViewModel.applyNeutralLook() }.padding(vertical = 5.dp)
-            )
-        }
-
         if (!lastMessage.isNullOrBlank()) {
             GlassButton(
                 text = lastMessage.orEmpty(),
@@ -551,7 +516,7 @@ fun CameraScreen(
             Column(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .padding(horizontal = 10.dp)
+                    .padding(horizontal = 26.dp)
                     .padding(top = 8.dp, bottom = 12.dp),
                 verticalArrangement = Arrangement.spacedBy(10.dp)
             ) {
