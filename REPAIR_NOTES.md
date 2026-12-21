@@ -203,3 +203,6 @@ Device validation is still required. CameraX may reject simultaneous Preview + I
 ## Camera UI compile fixes
 - CameraScreen.kt: declared `var proPanelOpen by remember { mutableStateOf(false) }` (was unresolved).
 - ProModeOverlay.kt: added parameter `onExposureChange: (Float) -> Unit` (was used but not declared).
+
+## Compile fix: SettingsPanel
+- Removed `import androidx.compose.foundation.layout.weight` (internal API). `Modifier.weight` now resolves to the ColumnScope/RowScope members.

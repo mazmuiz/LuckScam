@@ -1,0 +1,6 @@
+HSPLcom/fgcam/app/FgCamApplication;->onCreate()V
+HSPLcom/fgcam/app/MainActivity;->onCreate(Landroid/os/Bundle;)V
+HSPLcom/fgcam/app/camera/CameraController;->bindCamera(Landroidx/lifecycle/LifecycleOwner;Landroidx/camera/view/PreviewView;)V
+HSPLcom/fgcam/app/ui/screen/CameraScreenKt;->CameraScreen(Lcom/fgcam/app/ui/viewmodel/CameraViewModel;Lcom/fgcam/app/ui/viewmodel/SettingsViewModel;Lcom/fgcam/app/ui/viewmodel/PresetViewModel;Landroidx/compose/runtime/Composer;I)V
+PLcom/fgcam/app/processing/AdaptiveSharpening;->apply(Landroid/graphics/Bitmap;FLcom/fgcam/app/domain/model/DeviceTier;)Landroid/graphics/Bitmap;
+PLcom/fgcam/app/processing/LutApplier;->applyLut(Landroid/graphics/Bitmap;Lcom/fgcam/app/domain/model/Lut;FLcom/fgcam/app/domain/model/DeviceTier;)Landroid/graphics/Bitmap;
