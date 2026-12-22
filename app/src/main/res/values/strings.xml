@@ -1,0 +1,28 @@
+<resources>
+    <string name="app_name">Photography</string>
+    <string name="cd_shutter">Tombol rana kamera</string>
+    <string name="cd_settings">Pengaturan kamera</string>
+    <string name="cd_flash">Mode kilat</string>
+    <string name="cd_switch_camera">Ganti kamera</string>
+    <string name="cd_gallery">Buka galeri</string>
+    <string name="cd_focus_lock">Kunci fokus dan eksposur</string>
+    <string name="cd_horizon_level">Indikator level horizon</string>
+    <string name="cd_zebra_clipping">Overlay peringatan klipping zebra</string>
+    <string name="label_hdr">HDR</string>
+    <string name="label_cinema_24">CINEMA 24fps</string>
+    <string name="label_walk_mode">WALK MODE</string>
+    <string name="label_thermal_reduced">THERMAL: REDUCED</string>
+    <string name="label_eis_on">EIS ON</string>
+    <string name="label_eis_off">EIS OFF</string>
+    <string name="label_eis_na">EIS N/A</string>
+    <string name="label_10bit_hdr">10-BIT HDR</string>
+    <string name="label_8bit">8-BIT</string>
+    <string name="label_log">LOG</string>
+    <string name="tab_camera">KAMERA</string>
+    <string name="tab_video">VIDEO</string>
+    <string name="tab_photo">FOTO</string>
+    <string name="tab_lut">LUT</string>
+    <string name="tab_preset">PRESET</string>
+    <string name="permission_camera_required">Izin kamera diperlukan untuk menampilkan pratinjau dan mengambil foto/video.</string>
+    <string name="permission_grant">Berikan Izin</string>
+</resources>
